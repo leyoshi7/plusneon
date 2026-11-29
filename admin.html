@@ -178,6 +178,21 @@ header.top h1 small{display:block;font-size:12px;color:var(--muted);font-weight:
 .imgs .th .main{position:absolute;bottom:5px;right:5px;font-size:10px;background:var(--surface);padding:1px 7px;border-radius:99px}
 .add-img{width:78px;height:78px;border-radius:16px;border:2px dashed var(--dash);display:grid;place-items:center;color:var(--muted);font-size:26px;background:var(--card2)}
 .hint{font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:14px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.presets button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--surface);transition:transform .15s}
+.presets button:active{transform:scale(.88)}
+.presets .custom{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.presets .custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.clist{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.crow{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:16px;padding:8px}
+.crow .dot{width:32px;height:32px;border-radius:50%;flex:0 0 auto;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);position:relative;overflow:hidden}
+.crow .dot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.crow .in{padding:9px 12px;border-radius:12px;background:var(--surface)}
+.crow .nm{flex:1;min-width:0}
+.crow select.in{width:112px;flex:0 0 auto;font-size:13px}
+.crow .icon-btn{width:34px;height:34px;background:var(--surface)}
+.o-item .cl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.o-item .cl i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--line)}
 
 /* bottom nav */
 nav.bottom{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;z-index:30;pointer-events:none}
@@ -408,6 +423,10 @@ html[data-theme="dark"] .modal{background:rgba(0,0,0,.5)}
     </div>
     <label class="f"><span>القسم</span><select class="in" id="pmCat"></select></label>
     <label class="f"><span>الوصف</span><textarea class="in" id="pmDesc" maxlength="1000" placeholder="المقاسات، الألوان، الخامة..."></textarea></label>
+    <label class="f"><span>ألوان المنتج (اختياري): دوس على لون حتى تضيفه</span></label>
+    <div class="presets" id="pmPresets"></div>
+    <div class="clist" id="pmColors"></div>
+    <p class="hint">لكل لون تگدر تختار صورته، فمن يختاره الزبون تطلعله صورة هذا اللون.</p>
     <div class="sw-row"><b>متوفر</b><label class="sw"><input type="checkbox" id="pmAvail" checked><i></i></label></div>
     <div class="sw-row"><b>منتج مميز ⭐ (يطلع أول الصفحة)</b><label class="sw"><input type="checkbox" id="pmFeat"><i></i></label></div>
     <button class="btn block" id="pmSave" type="submit">حفظ</button>
@@ -465,7 +484,7 @@ const STATUS = {
 const state = {
   settings: null, categories: [], products: [], orders: [],
   orderFilter: 'all', productFilter: 'all', search: '',
-  tab: 'orders', lastOrderId: 0, editing: null, pmImages: [], removedImages: [],
+  tab: 'orders', lastOrderId: 0, editing: null, pmImages: [], removedImages: [], pmColors: [],
 };
 
 /* ---------- أدوات ---------- */
@@ -670,7 +689,7 @@ function renderOrders() {
     const items = (o.items || []).map(i => `
       <div class="o-item">
         ${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
-        <div>${esc(i.name)} <span class="q">× ${i.qty}</span></div>
+        <div>${esc(i.name)} <span class="q">× ${i.qty}</span>${i.color ? `<div class="cl"><i style="background:${esc(colorHex(i))}"></i>${esc(i.color)}</div>` : ''}</div>
         <div class="p">${money(i.price * i.qty)}</div>
       </div>`).join('');
     const wa = toIntl(o.phone);
@@ -725,6 +744,7 @@ $('#ordersList').addEventListener('click', async e => {
   renderOrders(); updateBadge(); toast('انحذف الطلب');
 });
 
+function colorHex(i) { return state.products.find(p => p.id === i.id)?.colors?.find(c => c.name === i.color)?.hex || '#ccc'; }
 /* ---------- فحص الطلبات الجديدة كل 30 ثانية ---------- */
 let pollTimer;
 function startPolling() { stopPolling(); pollTimer = setInterval(checkNewOrders, 30000); }
@@ -782,6 +802,7 @@ function renderProducts() {
       <div class="p-body">
         <div class="p-name">${esc(p.name)}</div>
         <div class="p-cat" style="display:flex;gap:6px"><span>${esc(catName(p.category_id))}</span>${p.likes ? `<span class="likes">♥ ${p.likes}</span>` : ''}</div>
+        ${p.colors?.length ? `<div style="display:flex;gap:4px;margin-bottom:4px">${p.colors.slice(0, 6).map(c => `<i style="width:12px;height:12px;border-radius:50%;background:${esc(c.hex)};box-shadow:0 0 0 1px var(--line)"></i>`).join('')}</div>` : ''}
         <div class="p-price">${p.sale_price != null ? `${money(p.sale_price)}<s>${money(p.price)}</s>` : money(p.price)}</div>
       </div>
       <div class="p-acts">
@@ -835,6 +856,8 @@ function openProduct(p) {
   state.editing = p;
   state.pmImages = p ? [...(p.images || [])] : [];
   state.removedImages = [];
+  state.pmColors = (p?.colors || []).map(c => ({ name: c.name, hex: c.hex, ref: state.pmImages.find(x => x === c.image) ?? null }));
+  renderColors();
   $('#pmTitle').textContent = p ? 'تعديل المنتج' : 'منتج جديد';
   $('#pmName').value = p?.name || '';
   $('#pmPrice').value = p?.price ?? '';
@@ -859,20 +882,59 @@ $('#pmImgs').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]'); if (!rm) return;
   const [img] = state.pmImages.splice(+rm.dataset.rm, 1);
   if (typeof img === 'string') state.removedImages.push(img); else URL.revokeObjectURL(img.preview);
-  renderPmImages();
+  state.pmColors.forEach(c => { if (c.ref === img) c.ref = null; });
+  renderPmImages(); renderColors();
 });
 $('#pmFiles').addEventListener('change', e => {
   const files = [...e.target.files].slice(0, 6 - state.pmImages.length);
   files.forEach(f => state.pmImages.push({ file: f, preview: URL.createObjectURL(f) }));
   e.target.value = '';
-  renderPmImages();
+  renderPmImages(); renderColors();
 });
+/* ---------- ألوان المنتج ---------- */
+const PRESETS = [['أسود','#1B1B1B'],['بني','#6B4226'],['جملي','#C19A6B'],['بيج','#E8D8C4'],['رمادي','#8A8D91'],['كحلي','#1F2A44'],['أحمر','#B51A2B'],['عنابي','#6D1A2E'],['وردي','#E8A0B4'],['زيتوني','#6B7B3A'],['أبيض','#F5F5F5'],['ذهبي','#C9A24A']];
+$('#pmPresets').innerHTML = PRESETS.map(([n, c]) => `<button type="button" data-preset="${n}" data-hex="${c}" title="${n}" style="background:${c}"></button>`).join('') +
+  '<button type="button" class="custom" title="لون ثاني"><input type="color" id="pmCustom" value="#B51A2B"></button>';
+function renderColors() {
+  const imgs = state.pmImages;
+  $('#pmColors').innerHTML = state.pmColors.map((c, i) => `
+    <div class="crow">
+      <span class="dot" style="background:${esc(c.hex)}"><input type="color" value="${esc(c.hex)}" data-chex="${i}"></span>
+      <input class="in nm" value="${esc(c.name)}" data-cname="${i}" maxlength="40" placeholder="اسم اللون">
+      <select class="in" data-cimg="${i}">
+        <option value="">بدون صورة</option>
+        ${imgs.map((_, j) => `<option value="${j}" ${c.ref != null && imgs[j] === c.ref ? 'selected' : ''}>صورة ${j + 1}</option>`).join('')}
+      </select>
+      <button type="button" class="icon-btn" data-cdel="${i}" style="color:var(--bad)">✕</button>
+    </div>`).join('');
+}
+$('#pmPresets').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  if (state.pmColors.some(c => c.name === b.dataset.preset)) return toast('هذا اللون مضاف');
+  state.pmColors.push({ name: b.dataset.preset, hex: b.dataset.hex, ref: null }); renderColors();
+});
+$('#pmCustom').addEventListener('change', e => { state.pmColors.push({ name: '', hex: e.target.value, ref: null }); renderColors(); $('#pmColors .crow:last-child .nm').focus(); });
+$('#pmColors').addEventListener('input', e => {
+  const n = e.target.closest('[data-cname]'); if (n) state.pmColors[+n.dataset.cname].name = n.value;
+  const x = e.target.closest('[data-chex]'); if (x) { state.pmColors[+x.dataset.chex].hex = x.value; x.parentElement.style.background = x.value; }
+});
+$('#pmColors').addEventListener('change', e => {
+  const s = e.target.closest('[data-cimg]'); if (s) state.pmColors[+s.dataset.cimg].ref = s.value === '' ? null : state.pmImages[+s.value];
+});
+$('#pmColors').addEventListener('click', e => {
+  const d = e.target.closest('[data-cdel]'); if (!d) return;
+  state.pmColors.splice(+d.dataset.cdel, 1); renderColors();
+});
+
 $('#productForm').addEventListener('submit', async e => {
   e.preventDefault();
   const price = parseInt($('#pmPrice').value, 10);
   const saleRaw = $('#pmSale').value.trim();
   const sale = saleRaw === '' ? null : parseInt(saleRaw, 10);
   if (sale != null && sale >= price) return toast('سعر الخصم لازم يكون أقل من السعر الأصلي', true);
+  const cnames = state.pmColors.map(c => c.name.trim());
+  if (cnames.some(n => !n)) return toast('اكتب اسم لكل لون', true);
+  if (new Set(cnames).size !== cnames.length) return toast('اكو لونين بنفس الاسم', true);
 
   const btn = $('#pmSave');
   busy(btn, true);
@@ -887,6 +949,10 @@ $('#productForm').addEventListener('submit', async e => {
       is_available: $('#pmAvail').checked,
       is_featured: $('#pmFeat').checked,
       images,
+      colors: state.pmColors.map(c => {
+        const j = c.ref == null ? -1 : state.pmImages.indexOf(c.ref);
+        return { name: c.name.trim(), hex: c.hex, image: j >= 0 ? images[j] : null };
+      }),
     };
     const q = state.editing
       ? sb.from('products').update(row).eq('id', state.editing.id).select().single()
