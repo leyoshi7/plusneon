@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#FBF6F3">
 <meta property="og:title" content="PLUS NEON | صناعة يدوية">
 <meta property="og:description" content="محافظ وحقائب وإكسسوارات مصنوعة يدوياً، توصيل لكل العراق">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='.2' stop-color='%23FFA586'/%3E%3Cstop offset='.55' stop-color='%23B51A2B'/%3E%3Cstop offset='.9' stop-color='%23242F49'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M0 0H180V180H146V34H0Z'/%3E%3Cpath d='M0 50H40L130 160V180H112L34 84V180H0Z'/%3E%3Cpath d='M46 50H84L130 106V150Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 324"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="303" y1="0" x2="0" y2="323" gradientUnits="userSpaceOnUse"%3E%3Cstop offset=".08" stop-color="%23FFC4AC"/%3E%3Cstop offset=".32" stop-color="%23FFA586"/%3E%3Cstop offset=".55" stop-color="%23E0533F"/%3E%3Cstop offset=".72" stop-color="%23B51A2B"/%3E%3Cstop offset=".92" stop-color="%23384358"/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill="url%28%23g%29"%3E%3Cpath d="M0 0H115L250 163V0H303V323L89 57H0Z"/%3E%3Cpath d="M0 94H72L261 323H192L53 154.6V323H0Z"/%3E%3Cpath d="M80 250.3L140 323H80Z"/%3E%3Cpath d="M150 0H224V89.4Z"/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -392,7 +392,7 @@ html[data-theme="dark"] .pc.off .add{background:#3A4560}
 <header id="hdr">
   <div class="wrap">
     <a href="#" class="brand" aria-label="PLUS NEON">
-      <svg viewBox="0 0 180 180" aria-hidden="true"><defs><linearGradient id="gH" x1="1" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#FFA586"/><stop offset=".55" stop-color="#B51A2B"/><stop offset=".9" stop-color="#242F49"/></linearGradient></defs><g fill="url(#gH)"><path d="M0 0H180V180H146V34H0Z"/><path d="M0 50H40L130 160V180H112L34 84V180H0Z"/><path d="M46 50H84L130 106V150Z"/></g></svg>
+      <svg viewBox="0 0 304 324" aria-hidden="true"><defs><linearGradient id="gH" x1="303" y1="0" x2="0" y2="323" gradientUnits="userSpaceOnUse"><stop offset=".05" stop-color="#FFD23F"/><stop offset=".3" stop-color="#F4952F"/><stop offset=".5" stop-color="#E2472C"/><stop offset=".64" stop-color="#D2453A"/><stop offset=".8" stop-color="#5CC2AB"/><stop offset="1" stop-color="#5CC2AB"/></linearGradient></defs><g fill="url(#gH)"><path d="M0 0H115L250 163V0H303V323L89 57H0Z"/><path d="M0 94H72L261 323H192L53 154.6V323H0Z"/><path d="M80 250.3L140 323H80Z"/><path d="M150 0H224V89.4Z"/></g></svg>
       <b>PLUS <span>NEON</span></b>
     </a>
 <button class="hbtn th-btn" aria-label="الوضع" data-mode="auto">
@@ -411,7 +411,7 @@ html[data-theme="dark"] .pc.off .add{background:#3A4560}
 <main class="wrap">
   <!-- HERO -->
   <section class="hero rv">
-    <svg class="mark-bg" viewBox="0 0 180 180" aria-hidden="true"><g fill="#B51A2B"><path d="M0 0H180V180H146V34H0Z"/><path d="M0 50H40L130 160V180H112L34 84V180H0Z"/><path d="M46 50H84L130 106V150Z"/></g></svg>
+    <svg class="mark-bg" viewBox="0 0 304 324" aria-hidden="true"><g fill="#F4952F"><path d="M0 0H115L250 163V0H303V323L89 57H0Z"/><path d="M0 94H72L261 323H192L53 154.6V323H0Z"/><path d="M80 250.3L140 323H80Z"/><path d="M150 0H224V89.4Z"/></g></svg>
     <div class="hero-in">
       <div>
         <span class="eyebrow">صناعة يدوية 100%</span>
@@ -544,6 +544,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => (Number(n) || 0).toLocaleString('en-US') + ' د.ع';
 const priceOf = p => p.sale_price ?? p.price;
+// الصور المصغّرة: name@full.webp ← name@thumb.webp (للكروت والسلة)، والقديمة تبقى مثل ما هي
+const cl = (url, w) => w <= 600 && /@full\.(webp|jpg)$/.test(url || '') ? url.replace(/@full\.(webp|jpg)$/, '@thumb.$1') : url;
 const IMG_PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
@@ -592,7 +594,7 @@ function skeletons() {
 /* ===================== الرسم ===================== */
 function renderHero() {
   const p = S.products.find(x => x.is_featured && x.images?.[0]) || S.products.find(x => x.images?.[0]);
-  if (p) $('#heroImg').insertAdjacentHTML('beforeend', `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" fetchpriority="high">`);
+  if (p) $('#heroImg').insertAdjacentHTML('beforeend', `<img src="${esc(cl(p.images[0], 800))}" alt="${esc(p.name)}" fetchpriority="high">`);
 }
 function catImage(c) {
   if (c.image_url) return c.image_url;
@@ -605,7 +607,7 @@ function renderCats() {
   $('#catGrid').innerHTML = list.map(c => {
     const img = catImage(c);
     return `<a class="cat rv" href="#cat/${c.id}">
-      ${img ? `<img src="${esc(img)}" alt="${esc(c.name)}" loading="lazy">` : `<div class="ph">${IMG_PH}</div>`}
+      ${img ? `<img src="${esc(cl(img, 600))}" alt="${esc(c.name)}" loading="lazy">` : `<div class="ph">${IMG_PH}</div>`}
       <div class="lbl"><span>${esc(c.name)}</span><i>${ARROW}</i></div>
     </a>`;
   }).join('');
@@ -616,7 +618,7 @@ function card(p) {
   const off = p.sale_price != null && p.sale_price < p.price ? Math.round((1 - p.sale_price / p.price) * 100) : 0;
   return `<article class="pc rv ${out ? 'off' : ''}" data-id="${p.id}">
     <div class="im">
-      ${p.images?.[0] ? `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">${IMG_PH}</div>`}
+      ${p.images?.[0] ? `<img src="${esc(cl(p.images[0], 500))}" alt="${esc(p.name)}" loading="lazy">` : `<div class="ph">${IMG_PH}</div>`}
       <div class="tags">${out ? '<span class="tg out">نفد</span>' : off ? `<span class="tg sale">-${off}%</span>` : ''}</div>
       ${likeBtn(p)}
     </div>
@@ -749,7 +751,7 @@ function openProduct(p) {
   $('#pSheet .sh-hd h3').textContent = '';
   $('#pBody').innerHTML = `
     <div class="gal">
-      <div class="tr" id="galTr">${imgs.map(src => `<div>${src ? `<img src="${esc(src)}" alt="${esc(p.name)}">` : `<div style="height:100%;display:grid;place-items:center;color:#D9C6BF">${IMG_PH.replace('<svg', '<svg width="60" height="60"')}</div>`}</div>`).join('')}</div>
+      <div class="tr" id="galTr">${imgs.map(src => `<div>${src ? `<img src="${esc(cl(src, 1080))}" alt="${esc(p.name)}">` : `<div style="height:100%;display:grid;place-items:center;color:#D9C6BF">${IMG_PH.replace('<svg', '<svg width="60" height="60"')}</div>`}</div>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="dots" id="galDots">${imgs.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
     </div>
     <div class="pd-cat">${esc(S.cats.find(c => c.id === p.category_id)?.name || 'PLUS NEON')}</div>
@@ -851,7 +853,7 @@ function renderCart() {
   }
   $('#cBody').innerHTML = items.map(i => { const c = colorOf(i), img = c?.image || i.p.images?.[0]; return `
     <div class="ci">
-      ${img ? `<img src="${esc(img)}" alt="">` : '<span class="ph"></span>'}
+      ${img ? `<img src="${esc(cl(img, 200))}" alt="">` : '<span class="ph"></span>'}
       <div class="inf">
         <div class="nm">${esc(i.p.name)}</div>
         <div class="pr">${money(priceOf(i.p))}${c ? ` · <span class="cl"><i style="background:${esc(c.hex)}"></i>${esc(c.name)}</span>` : ''}</div>
@@ -953,13 +955,7 @@ function observe() { document.querySelectorAll('.rv:not(.in)').forEach(el => io 
 $('#yr').textContent = new Date().getFullYear();
 fetchLogo();
 function fetchLogo() {
-  $('footer svg.logo').innerHTML = `<defs><linearGradient id="gF" x1="1" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#FFA586"/><stop offset=".2" stop-color="#FFA586"/><stop offset=".55" stop-color="#B51A2B"/><stop offset=".9" stop-color="#242F49"/></linearGradient></defs>
-<g transform="translate(110,30)">
-  <path d="M0 0 H180 V180 H146 V34 H0 Z" fill="url(#gF)"/>
-  <path d="M0 50 H40 L130 160 V180 H112 L34 84 V180 H0 Z" fill="url(#gF)"/>
-  <path d="M46 50 H84 L130 106 V150 Z" fill="url(#gF)"/>
-</g><path d="M31.49599999999998 330.0V262.8H42.63199999999998L79.11199999999998 311.856Q78.82399999999998 309.264 78.63199999999998 306.48Q78.15199999999999 301.488 77.95999999999998 295.632Q77.76799999999997 289.776 77.76799999999997 282.864V262.8H90.05599999999998V330.0H78.72799999999998L42.247999999999976 281.808Q42.63199999999998 285.84 42.91999999999998 288.72Q43.30399999999998 293.13599999999997 43.49599999999998 295.91999999999996Q43.68799999999998 298.704 43.735999999999976 300.528Q43.78399999999998 302.352 43.78399999999998 303.984V330.0Z M130.10399999999998 330.0V262.8H173.976V274.128H142.392V290.064H169.07999999999998V301.2H142.392V318.672H174.35999999999999V330.0Z M240.99999999999997 330.96Q233.70399999999998 330.96 227.60799999999998 328.368Q221.51199999999997 325.776 216.95199999999997 321.12Q212.39199999999997 316.464 209.89599999999996 310.128Q207.39999999999998 303.792 207.39999999999998 296.304Q207.39999999999998 288.81600000000003 209.89599999999996 282.48Q212.39199999999997 276.144 216.95199999999997 271.488Q221.51199999999997 266.832 227.60799999999998 264.24Q233.70399999999998 261.648 240.99999999999997 261.648Q248.2 261.648 254.344 264.24Q260.488 266.832 265.0 271.536Q269.512 276.24 272.008 282.576Q274.50399999999996 288.912 274.50399999999996 296.304Q274.50399999999996 303.792 272.008 310.08Q269.512 316.368 265.0 321.072Q260.488 325.776 254.344 328.368Q248.2 330.96 240.99999999999997 330.96ZM240.99999999999997 319.056Q245.60799999999998 319.056 249.39999999999998 317.376Q253.19199999999998 315.696 255.976 312.624Q258.76 309.552 260.344 305.376Q261.928 301.2 261.928 296.304Q261.928 291.408 260.344 287.23199999999997Q258.76 283.056 255.976 279.984Q253.19199999999998 276.912 249.39999999999998 275.23199999999997Q245.60799999999998 273.552 240.99999999999997 273.552Q236.392 273.552 232.6 275.23199999999997Q228.808 276.912 225.976 279.984Q223.14399999999998 283.056 221.60799999999998 287.18399999999997Q220.07199999999997 291.312 220.07199999999997 296.304Q220.07199999999997 302.928 222.76 308.06399999999996Q225.44799999999998 313.2 230.152 316.128Q234.856 319.056 240.99999999999997 319.056Z M309.94399999999996 330.0V262.8H321.08L357.55999999999995 311.856Q357.27199999999993 309.264 357.08 306.48Q356.59999999999997 301.488 356.40799999999996 295.632Q356.21599999999995 289.776 356.21599999999995 282.864V262.8H368.50399999999996V330.0H357.17599999999993L320.69599999999997 281.808Q321.08 285.84 321.36799999999994 288.72Q321.75199999999995 293.13599999999997 321.94399999999996 295.91999999999996Q322.13599999999997 298.704 322.18399999999997 300.528Q322.23199999999997 302.352 322.23199999999997 303.984V330.0Z" fill="#161E2F"/>`;
+  $('footer svg.logo').innerHTML = `<defs><linearGradient id="gF" x1="303" y1="0" x2="0" y2="323" gradientUnits="userSpaceOnUse"><stop offset=".05" stop-color="#FFD23F"/><stop offset=".3" stop-color="#F4952F"/><stop offset=".5" stop-color="#E2472C"/><stop offset=".64" stop-color="#D2453A"/><stop offset=".8" stop-color="#5CC2AB"/><stop offset="1" stop-color="#5CC2AB"/></linearGradient></defs><g fill="url(#gF)" transform="translate(115.83,30) scale(0.55556)"><path d="M0 0H115L250 163V0H303V323L89 57H0Z"/><path d="M0 94H72L261 323H192L53 154.6V323H0Z"/><path d="M80 250.3L140 323H80Z"/><path d="M150 0H224V89.4Z"/></g><path d="M31.49599999999998 330.0V262.8H42.63199999999998L79.11199999999998 311.856Q78.82399999999998 309.264 78.63199999999998 306.48Q78.15199999999999 301.488 77.95999999999998 295.632Q77.76799999999997 289.776 77.76799999999997 282.864V262.8H90.05599999999998V330.0H78.72799999999998L42.247999999999976 281.808Q42.63199999999998 285.84 42.91999999999998 288.72Q43.30399999999998 293.13599999999997 43.49599999999998 295.91999999999996Q43.68799999999998 298.704 43.735999999999976 300.528Q43.78399999999998 302.352 43.78399999999998 303.984V330.0Z M130.10399999999998 330.0V262.8H173.976V274.128H142.392V290.064H169.07999999999998V301.2H142.392V318.672H174.35999999999999V330.0Z M240.99999999999997 330.96Q233.70399999999998 330.96 227.60799999999998 328.368Q221.51199999999997 325.776 216.95199999999997 321.12Q212.39199999999997 316.464 209.89599999999996 310.128Q207.39999999999998 303.792 207.39999999999998 296.304Q207.39999999999998 288.81600000000003 209.89599999999996 282.48Q212.39199999999997 276.144 216.95199999999997 271.488Q221.51199999999997 266.832 227.60799999999998 264.24Q233.70399999999998 261.648 240.99999999999997 261.648Q248.2 261.648 254.344 264.24Q260.488 266.832 265.0 271.536Q269.512 276.24 272.008 282.576Q274.50399999999996 288.912 274.50399999999996 296.304Q274.50399999999996 303.792 272.008 310.08Q269.512 316.368 265.0 321.072Q260.488 325.776 254.344 328.368Q248.2 330.96 240.99999999999997 330.96ZM240.99999999999997 319.056Q245.60799999999998 319.056 249.39999999999998 317.376Q253.19199999999998 315.696 255.976 312.624Q258.76 309.552 260.344 305.376Q261.928 301.2 261.928 296.304Q261.928 291.408 260.344 287.23199999999997Q258.76 283.056 255.976 279.984Q253.19199999999998 276.912 249.39999999999998 275.23199999999997Q245.60799999999998 273.552 240.99999999999997 273.552Q236.392 273.552 232.6 275.23199999999997Q228.808 276.912 225.976 279.984Q223.14399999999998 283.056 221.60799999999998 287.18399999999997Q220.07199999999997 291.312 220.07199999999997 296.304Q220.07199999999997 302.928 222.76 308.06399999999996Q225.44799999999998 313.2 230.152 316.128Q234.856 319.056 240.99999999999997 319.056Z M309.94399999999996 330.0V262.8H321.08L357.55999999999995 311.856Q357.27199999999993 309.264 357.08 306.48Q356.59999999999997 301.488 356.40799999999996 295.632Q356.21599999999995 289.776 356.21599999999995 282.864V262.8H368.50399999999996V330.0H357.17599999999993L320.69599999999997 281.808Q321.08 285.84 321.36799999999994 288.72Q321.75199999999995 293.13599999999997 321.94399999999996 295.91999999999996Q322.13599999999997 298.704 322.18399999999997 300.528Q322.23199999999997 302.352 322.23199999999997 303.984V330.0Z" fill="#161E2F"/>`;
 }
 observe();
 load();

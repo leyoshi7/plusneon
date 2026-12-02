@@ -311,7 +311,7 @@ html[data-theme="dark"] .modal{background:rgba(0,0,0,.5)}
 <!-- ============ تسجيل الدخول ============ -->
 <section id="login" class="hidden">
   <form class="login-box" id="loginForm">
-    <div class="login-hero"><div class="logo-mark"><svg viewBox="0 0 180 180"><defs><linearGradient id="gL" x1="1" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#FFA586"/><stop offset=".55" stop-color="#B51A2B"/><stop offset=".9" stop-color="#242F49"/></linearGradient></defs><g fill="url(#gL)"><path d="M0 0H180V180H146V34H0Z"/><path d="M0 50H40L130 160V180H112L34 84V180H0Z"/><path d="M46 50H84L130 106V150Z"/></g></svg></div></div>
+    <div class="login-hero"><div class="logo-mark"><svg viewBox="0 0 304 324"><defs><linearGradient id="gL" x1="303" y1="0" x2="0" y2="323" gradientUnits="userSpaceOnUse"><stop offset=".05" stop-color="#FFD23F"/><stop offset=".3" stop-color="#F4952F"/><stop offset=".5" stop-color="#E2472C"/><stop offset=".64" stop-color="#D2453A"/><stop offset=".8" stop-color="#5CC2AB"/><stop offset="1" stop-color="#5CC2AB"/></linearGradient></defs><g fill="url(#gL)"><path d="M0 0H115L250 163V0H303V323L89 57H0Z"/><path d="M0 94H72L261 323H192L53 154.6V323H0Z"/><path d="M80 250.3L140 323H80Z"/><path d="M150 0H224V89.4Z"/></g></svg></div></div>
     <div class="login-body">
       <h1>لوحة تحكم المتجر</h1>
       <p class="sub">سجّل دخول حتى تدير منتجاتك وطلباتك</p>
@@ -391,6 +391,12 @@ html[data-theme="dark"] .modal{background:rgba(0,0,0,.5)}
         <b>نسخة احتياطية</b>
         <p class="hint" style="margin:6px 0 12px">حمّل ملف بيه كل المنتجات والأقسام والطلبات. احفظه عندك كل فترة.</p>
         <button class="btn ghost block" id="backupBtn">تحميل نسخة احتياطية</button>
+      </div>
+
+      <div class="card" id="migrateCard">
+        <b>تحسين الصور القديمة</b>
+        <p class="hint" style="margin:6px 0 12px" id="migrateInfo">الصور الجديدة تنرفع بنسخة مصغّرة تلقائياً. هذا الزر يسوي نسخة مصغّرة للصور اللي انرفعت قبل.</p>
+        <button class="btn ghost block" id="migrateBtn">تحسين الصور</button>
       </div>
 
       <button class="btn danger block" id="logoutBtn">تسجيل خروج</button>
@@ -551,22 +557,32 @@ async function compressImage(file, max = 1200, quality = 0.8) {
     return blob;
   } finally { URL.revokeObjectURL(url); }
 }
-async function uploadImage(file, folder = 'p') {
-  const blob = await compressImage(file);
-  const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+/* ---------- الصور: نسخة كاملة + نسخة مصغّرة ---------- */
+// كل صورة تنرفع بنسختين: name@full.webp (1200px) و name@thumb.webp (420px)
+// الموقع يستخدم المصغّرة بالكروت والسلة، والكاملة بس بصفحة المنتج
+async function putFile(path, blob) {
+  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: true });
   if (error) throw error;
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
+async function uploadImage(file) {
+  const [full, small] = await Promise.all([compressImage(file, 1200, 0.8), compressImage(file, 420, 0.75)]);
+  const ext = full.type === 'image/webp' ? 'webp' : 'jpg';
+  const base = `p/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  await putFile(`${base}@thumb.${ext}`, small);
+  return putFile(`${base}@full.${ext}`, full);
+}
+const hasThumb = url => /@full\.(webp|jpg)$/.test(url || '');
+const thumbOf = url => hasThumb(url) ? url.replace(/@full\.(webp|jpg)$/, '@thumb.$1') : url;
 function storagePath(url) {
   const key = `/object/public/${BUCKET}/`;
   return url && url.includes(key) ? decodeURIComponent(url.split(key)[1]) : null;
 }
 async function deleteImages(urls) {
-  const paths = urls.map(storagePath).filter(Boolean);
+  const paths = urls.map(storagePath).filter(Boolean).flatMap(p => /@full\./.test(p) ? [p, p.replace('@full.', '@thumb.')] : [p]);
   if (paths.length) await sb.storage.from(BUCKET).remove(paths).catch(() => {});
 }
+const thumb = (url) => thumbOf(url);
 
 /* =====================================================
    الدخول
@@ -635,9 +651,9 @@ async function loadAll() {
 function renderAll() {
   const sname = state.settings?.store_name || 'متجري';
   $('#storeTitle').innerHTML = `<small>هلا بيك 👋</small>${esc(sname)}`;
-  $('#storeAvatar').innerHTML = state.settings?.logo_url ? `<img src="${esc(state.settings.logo_url)}" alt="">` : esc(sname.trim()[0] || 'م');
+  $('#storeAvatar').innerHTML = state.settings?.logo_url ? `<img src="${esc(thumb(state.settings.logo_url, 120))}" alt="">` : esc(sname.trim()[0] || 'م');
   document.title = 'لوحة التحكم — ' + (state.settings?.store_name || '');
-  renderOrders(); renderProducts(); renderCategories(); renderSettings(); updateBadge();
+  renderOrders(); renderProducts(); renderCategories(); renderSettings(); updateBadge(); renderMigrate();
 }
 $('#refreshBtn').addEventListener('click', async () => {
   const b = $('#refreshBtn');
@@ -688,7 +704,7 @@ function renderOrders() {
     const st = STATUS[o.status] || STATUS.new;
     const items = (o.items || []).map(i => `
       <div class="o-item">
-        ${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
+        ${i.image ? `<img src="${esc(thumb(i.image, 120))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
         <div>${esc(i.name)} <span class="q">× ${i.qty}</span>${i.color ? `<div class="cl"><i style="background:${esc(colorHex(i))}"></i>${esc(i.color)}</div>` : ''}</div>
         <div class="p">${money(i.price * i.qty)}</div>
       </div>`).join('');
@@ -796,7 +812,7 @@ function renderProducts() {
   $('#productsList').innerHTML = list.map(p => `
     <div class="p-tile ${p.is_available ? '' : 'off'}">
       <div class="p-imgwrap">
-        ${p.images?.[0] ? `<img class="p-img" src="${esc(p.images[0])}" alt="" loading="lazy">` : `<div class="p-img">${PLACEHOLDER}</div>`}
+        ${p.images?.[0] ? `<img class="p-img" src="${esc(thumb(p.images[0], 400))}" alt="" loading="lazy">` : `<div class="p-img">${PLACEHOLDER}</div>`}
         <div class="p-flag">${p.is_available ? '' : '<span class="tag out">نفد</span>'}${p.is_featured ? '<span class="tag star">⭐</span>' : ''}</div>
       </div>
       <div class="p-body">
@@ -874,7 +890,7 @@ function openProduct(p) {
 function renderPmImages() {
   $('#pmImgs').innerHTML = state.pmImages.map((img, i) => {
     const src = typeof img === 'string' ? img : img.preview;
-    return `<div class="th"><img src="${esc(src)}" alt="">${i === 0 ? '<span class="main">رئيسية</span>' : ''}<button type="button" data-rm="${i}">×</button></div>`;
+    return `<div class="th"><img src="${esc(thumb(src, 200))}" alt="">${i === 0 ? '<span class="main">رئيسية</span>' : ''}<button type="button" data-rm="${i}">×</button></div>`;
   }).join('') + (state.pmImages.length < 6 ? '<button type="button" class="add-img" id="pmAdd">+</button>' : '');
 }
 $('#pmImgs').addEventListener('click', e => {
@@ -981,7 +997,7 @@ function renderCategories() {
   $('#categoriesList').innerHTML = state.categories.map(c => {
     const n = state.products.filter(p => p.category_id === c.id).length;
     return `<div class="card c-row">
-      <span class="ci">${c.image_url ? `<img src="${esc(c.image_url)}" alt="">` : esc(c.name.trim()[0] || '؟')}</span>
+      <span class="ci">${c.image_url ? `<img src="${esc(thumb(c.image_url, 120))}" alt="">` : esc(c.name.trim()[0] || '؟')}</span>
       <div class="n">${esc(c.name)}<div class="cnt">${n} منتج</div></div>
       <button class="icon-btn" data-cedit="${c.id}" title="تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       <button class="icon-btn" style="color:var(--bad)" data-cdel="${c.id}" title="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>
@@ -1017,7 +1033,7 @@ $('#categoriesList').addEventListener('click', async e => {
 let catImg = null;
 function renderCatImg(src) {
   $('#cmImgBox').innerHTML = src
-    ? `<div class="th"><img src="${esc(src)}" alt=""><button type="button" id="cmImgRm">×</button></div>`
+    ? `<div class="th"><img src="${esc(thumb(src, 200))}" alt=""><button type="button" id="cmImgRm">×</button></div>`
     : '<button type="button" class="add-img" id="cmImgAdd">+</button>';
 }
 $('#cmImgBox').addEventListener('click', e => {
@@ -1035,7 +1051,7 @@ $('#catForm').addEventListener('submit', async e => {
   let image_url = old;
   try {
     if (catImg === 'remove') image_url = null;
-    else if (catImg) image_url = await uploadImage(catImg, 'cat');
+    else if (catImg) image_url = await uploadImage(catImg);
   } catch (err) { busy(btn, false); return fail(err, 'ما انرفعت الصورة'); }
   const row = { name: $('#cmName').value.trim(), sort_order: parseInt($('#cmSort').value, 10) || 0, image_url };
   const res = editingCat
@@ -1071,7 +1087,7 @@ function renderSettings() {
 }
 function renderLogo(src) {
   $('#logoBox').innerHTML = src
-    ? `<div class="th"><img src="${esc(src)}" alt=""><button type="button" id="logoRm">×</button></div>`
+    ? `<div class="th"><img src="${esc(thumb(src, 200))}" alt=""><button type="button" id="logoRm">×</button></div>`
     : '<button type="button" class="add-img" id="logoAdd">+</button>';
 }
 $('#logoBox').addEventListener('click', e => {
@@ -1089,7 +1105,7 @@ $('#settingsForm').addEventListener('submit', async e => {
     const old = state.settings.logo_url;
     let logo_url = old;
     if (newLogo === 'remove') logo_url = null;
-    else if (newLogo) logo_url = await uploadImage(newLogo, 'logo');
+    else if (newLogo) logo_url = await uploadImage(newLogo);
     const row = {
       store_name: $('#sName').value.trim(),
       whatsapp: $('#sWhats').value.trim() || null,
@@ -1114,6 +1130,58 @@ $('#passForm').addEventListener('submit', async e => {
   if (error) return fail(error, 'ما تغيّر الباسورد: ' + (error.message || ''));
   $('#newPass').value = ''; toast('تغيّر الباسورد ✓');
 });
+function oldImagesCount() {
+  let n = 0;
+  const old = u => storagePath(u) && !hasThumb(u);
+  state.products.forEach(p => { n += (p.images || []).filter(old).length; (p.colors || []).forEach(c => { if (old(c.image)) n++; }); });
+  state.categories.forEach(c => { if (old(c.image_url)) n++; });
+  if (old(state.settings?.logo_url)) n++;
+  return n;
+}
+function renderMigrate() {
+  const n = oldImagesCount();
+  $('#migrateCard').classList.toggle('hidden', n === 0);
+  $('#migrateInfo').textContent = `اكو ${n} صورة قديمة بدون نسخة مصغّرة. هذا الزر يسويلها نسخة مصغّرة حتى الموقع يصير أخف وأسرع.`;
+}
+$('#migrateBtn').addEventListener('click', async () => {
+  const btn = $('#migrateBtn'); busy(btn, true);
+  const moved = {};
+  const move = async u => {
+    if (!storagePath(u) || hasThumb(u)) return u;
+    if (!moved[u]) { const blob = await fetch(u).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); }); moved[u] = await uploadImage(blob); }
+    return moved[u];
+  };
+  let done = 0, failed = 0;
+  try {
+    for (const p of state.products) {
+      try {
+        const images = []; for (const u of p.images || []) images.push(await move(u));
+        const colors = []; for (const c of p.colors || []) colors.push({ ...c, image: c.image ? await move(c.image) : c.image });
+        if (JSON.stringify(images) !== JSON.stringify(p.images) || JSON.stringify(colors) !== JSON.stringify(p.colors || [])) {
+          const { error } = await sb.from('products').update({ images, colors }).eq('id', p.id);
+          if (error) throw error;
+          p.images = images; p.colors = colors; done++;
+        }
+      } catch (e) { console.error(e); failed++; }
+    }
+    for (const c of state.categories) {
+      if (!storagePath(c.image_url) || hasThumb(c.image_url)) continue;
+      try { const u = await move(c.image_url); const { error } = await sb.from('categories').update({ image_url: u }).eq('id', c.id); if (error) throw error; c.image_url = u; done++; }
+      catch (e) { console.error(e); failed++; }
+    }
+    if (storagePath(state.settings?.logo_url) && !hasThumb(state.settings.logo_url)) {
+      try { const u = await move(state.settings.logo_url); const { error } = await sb.from('settings').update({ logo_url: u }).eq('id', 1); if (error) throw error; state.settings.logo_url = u; done++; }
+      catch (e) { console.error(e); failed++; }
+    }
+    // نحذف من Supabase بس الصور اللي انتقلت وانحفظت
+    const stillUsed = new Set([...state.products.flatMap(p => [...(p.images || []), ...(p.colors || []).map(c => c.image)]), ...state.categories.map(c => c.image_url), state.settings?.logo_url]);
+    await deleteImages(Object.keys(moved).filter(u => !stillUsed.has(u)));
+    renderAll();
+    toast(failed ? `تحسّن ${done}، وفشل ${failed}. جرب مرة ثانية` : 'تحسّنت كل الصور ✓', !!failed);
+  } catch (e) { fail(e, 'ما گدرت أحسّن الصور، حاول مرة ثانية'); }
+  finally { busy(btn, false); renderMigrate(); }
+});
+
 $('#backupBtn').addEventListener('click', async () => {
   await loadAll();
   const data = { exported_at: new Date().toISOString(), settings: state.settings, categories: state.categories, products: state.products, orders: state.orders };
